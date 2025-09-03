@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Under Vision - Gerador de Fichas</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Courier New', monospace;
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 50%, #16213e 100%);
+            color: #e0e0e0;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: rgba(20, 20, 40, 0.9);
+            border: 2px solid #ff6b6b;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 0 30px rgba(255, 107, 107, 0.3);
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #ff6b6b;
+        }
+        
+        .header h1 {
+            color: #ff6b6b;
+            font-size: 2.5em;
+            text-shadow: 0 0 10px rgba(255, 107, 107, 0.5);
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            color: #888;
+            font-style: italic;
+        }
+        
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+        
+        @media (max-width: 768px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .section {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid #666;
+            border-radius: 8px;
+            padding: 20px;
+        }
+        
+        .section h3 {
+            color: #ff6b6b;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            border-bottom: 1px solid #ff6b6b;
+            padding-bottom: 5px;
+        }
+        
+        .input-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            color: #ccc;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        
+        input, select, textarea {
+            width: 100%;
+            padding: 8px;
+            background: rgba(0, 0, 0, 0.7);
+            border: 1px solid #666;
+            border-radius: 4px;
+            color: #fff;
+            font-family: inherit;
+        }
+        
+        input:focus, select:focus, textarea:focus {
+            border-color: #ff6b6b;
+            outline: none;
+            box-shadow: 0 0 5px rgba(255, 107, 107, 0.3);
+        }
+        
+        .attributes-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+        
+        .attribute-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 5px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 4px;
+        }
+        
+        .attribute-value {
+            font-weight: bold;
+            color: #ff6b6b;
+            min-width: 30px;
+            text-align: center;
+        }
+        
+        .roll-button {
+            background: linear-gradient(45deg, #ff6b6b, #ff4757);
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.3s;
+        }
+        
+        .roll-button:hover {
+            background: linear-gradient(45deg, #ff4757, #ff3742);
+            box-shadow: 0 0 10px rgba(255, 107, 107, 0.5);
+        }
+        
+        .skills-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 5px;
+        }
+        
+        .skill-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 5px;
+        }
+        
+        .skill-checkbox {
+            width: auto;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(45deg, #ff6b6b, #ff4757);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .btn-primary:hover {
+            background: linear-gradient(45deg, #ff4757, #ff3742);
+            box-shadow: 0 0 20px rgba(255, 107, 107, 0.5);
+            transform: translateY(-2px);
+        }
+        
+        .character-sheet {
+            background: rgba(0, 0, 0, 0.8);
+            border: 2px solid #ff6b6b;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 30px;
+            font-family: 'Courier New', monospace;
+        }
+        
+        .sheet-header {
+            text-align: center;
+            border-bottom: 2px solid #ff6b6b;
+            padding-bottom: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .sheet-title {
+            color: #ff6b6b;
+            font-size: 1.8em;
+            margin-bottom: 10px;
+        }
+        
+        .sheet-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+        
+        @media (max-width: 768px) {
+            .sheet-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .sheet-section {
+            border: 1px solid #666;
+            padding: 15px;
+            border-radius: 5px;
+        }
+        
+        .sheet-section h4 {
+            color: #ff6b6b;
+            border-bottom: 1px solid #666;
+            padding-bottom: 5px;
+            margin-bottom: 10px;
+        }
+        
+        .stat-line {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            padding: 3px 0;
+        }
+        
+        .stat-name {
+            color: #ccc;
+        }
+        
+        .stat-value {
+            color: #ff6b6b;
+            font-weight: bold;
+        }
+        
+        .glitch {
+            animation: glitch 0.3s ease-in-out infinite alternate;
+        }
+        
+        @keyframes glitch {
+            0% { text-shadow: 0.05em 0 0 rgba(255, 0, 0, 0.75), -0.05em -0.025em 0 rgba(0, 255, 0, 0.75), 0.025em 0.05em 0 rgba(0, 0, 255, 0.75); }
+            15% { text-shadow: 0.05em 0 0 rgba(255, 0, 0, 0.75), -0.05em -0.025em 0 rgba(0, 255, 0, 0.75), 0.025em 0.05em 0 rgba(0, 0, 255, 0.75); }
+            16% { text-shadow: -0.05em -0.025em 0 rgba(255, 0, 0, 0.75), 0.025em 0.025em 0 rgba(0, 255, 0, 0.75), -0.05em -0.05em 0 rgba(0, 0, 255, 0.75); }
+            49% { text-shadow: -0.05em -0.025em 0 rgba(255, 0, 0, 0.75), 0.025em 0.025em 0 rgba(0, 255, 0, 0.75), -0.05em -0.05em 0 rgba(0, 0, 255, 0.75); }
+            50% { text-shadow: 0.025em 0.05em 0 rgba(255, 0, 0, 0.75), 0.05em 0 0 rgba(0, 255, 0, 0.75), 0 -0.05em 0 rgba(0, 0, 255, 0.75); }
+            99% { text-shadow: 0.025em 0.05em 0 rgba(255, 0, 0, 0.75), 0.05em 0 0 rgba(0, 255, 0, 0.75), 0 -0.05em 0 rgba(0, 0, 255, 0.75); }
+            100% { text-shadow: -0.025em 0 0 rgba(255, 0, 0, 0.75), -0.025em -0.025em 0 rgba(0, 255, 0, 0.75), -0.025em -0.05em 0 rgba(0, 0, 255, 0.75); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1 class="glitch">UNDER VISION</h1>
+            <p class="subtitle">Gerador de Fichas - RPG de Terror Digital</p>
+        </div>
+        
+        <div class="form-grid">
+            <div class="section">
+                <h3>📋 Informações Básicas</h3>
+                
+                <div class="input-group">
+                    <label for="charName">Nome do Personagem:</label>
+                    <input type="text" id="charName" placeholder="Digite o nome...">
+                </div>
+                
+                <div class="input-group">
+                    <label for="charAge">Idade:</label>
+                    <input type="number" id="charAge" min="16" max="80" value="25">
+                </div>
+                
+                <div class="input-group">
+                    <label for="background">Antecedente:</label>
+                    <select id="background">
+                        <option value="">Selecione...</option>
+                        <option value="jornalista">Jornalista (+3 Investigação, +3 Persuasão)</option>
+                        <option value="hacker">Hacker (+3 Tecnologia, +3 Criptografia)</option>
+                        <option value="policial">Policial (+3 Armas de Fogo, +3 Intimidação)</option>
+                        <option value="sobrevivencialista">Sobrevivencialista (+3 Sobrevivência, +3 Resistência Física)</option>
+                        <option value="ocultista">Ocultista (+3 Ocultismo, +3 Psicologia)</option>
+                    </select>
+                </div>
+                
+                <div class="input-group">
+                    <label for="lore">História/Lore:</label>
+                    <textarea id="lore" rows="4" placeholder="Descreva a história do personagem..."></textarea>
+                </div>
+            </div>
+            
+            <div class="section">
+                <h3>🎲 Atributos (3d6, soma 2 maiores - menor)</h3>
+                
+                <div class="attributes-grid">
+                    <div class="attribute-item">
+                        <label>Força (FOR):</label>
+                        <span class="attribute-value" id="for-value">8</span>
+                        <button class="roll-button" onclick="rollAttribute('for')">Rolar</button>
+                    </div>
+                    <div class="attribute-item">
+                        <label>Agilidade (AGI):</label>
+                        <span class="attribute-value" id="agi-value">8</span>
+                        <button class="roll-button" onclick="rollAttribute('agi')">Rolar</button>
+                    </div>
+                    <div class="attribute-item">
+                        <label>Vitalidade (VIT):</label>
+                        <span class="attribute-value" id="vit-value">8</span>
+                        <button class="roll-button" onclick="rollAttribute('vit')">Rolar</button>
+                    </div>
+                    <div class="attribute-item">
+                        <label>Intelecto (INT):</label>
+                        <span class="attribute-value" id="int-value">8</span>
+                        <button class="roll-button" onclick="rollAttribute('int')">Rolar</button>
+                    </div>
+                    <div class="attribute-item">
+                        <label>Percepção (PER):</label>
+                        <span class="attribute-value" id="per-value">8</span>
+                        <button class="roll-button" onclick="rollAttribute('per')">Rolar</button>
+                    </div>
+                    <div class="attribute-item">
+                        <label>Carisma (CAR):</label>
+                        <span class="attribute-value" id="car-value">8</span>
+                        <button class="roll-button" onclick="rollAttribute('car')">Rolar</button>
+                    </div>
+                    <div class="attribute-item">
+                        <label>Vontade (VON):</label>
+                        <span class="attribute-value" id="von-value">8</span>
+                        <button class="roll-button" onclick="rollAttribute('von')">Rolar</button>
+                    </div>
+                </div>
+                
+                <button class="btn-primary" onclick="rollAllAttributes()" style="width: 100%; margin-top: 15px;">
+                    🎲 Rolar Todos os Atributos
+                </button>
+            </div>
+        </div>
+        
+        <div class="section">
+            <h3>🛡️ Perícias Treinadas (Escolha 6 para +3 de bônus)</h3>
+            
+            <div class="skills-grid">
+                <div class="skill-item">
+                    <input type="checkbox" class="skill-checkbox" id="skill-atletismo" data-attr="for">
+                    <label for="skill-atletismo">Atletismo (FOR)</label>
+                </div>
+                <div class="skill-item">
+                    <input type="checkbox" class="skill-checkbox" id="skill-briga" data-attr="for">
+                    <label for="skill-briga">Briga (FOR)</label>
+                </div>
+                <div class="skill-item">
+                    <input type="checkbox" class="skill-checkbox" id="skill-armasbrancas" data-attr="for">
+                    <label for="skill-armasbrancas">Armas Brancas (FOR/AGI)</label>
+                </div>
+                <div class="skill-item">
+                    <input type="checkbox" class="skill-checkbox" id="skill-armasdefogo" data-attr="agi">
+                    <label for="skill-armasdefogo">Armas de Fogo (AGI)</label>
+                </div>
+                <div class="skill-item">
+                    <input type="checkbox" class="skill-checkbox" id="skill-furtividade" data-attr="agi">
+                    <label for="skill-furtividade">Furtividade (AGI)</label>
+                </div>
+                <div class="skill-item">
+                    <input type="checkbox" class="skill-checkbox" id="skill-acrobacia" data-attr="agi">
+                    <label for="skill-acrobacia">Acrobacia (AGI)</label>
+                </div>
+                <div class="skill-item">
+                    <input type="checkbox" class="skill-checkbox" id="skill-conducao" data-attr="agi">
+                    <label for="skill-conducao">Condução (AGI)</label>
+                </div>
+                <div class="skill-item">
+                    <input type="checkbox" class="skill-checkbox" id="skill-resistenciafisica" data-attr="vit">
+                    <label for="skill-resistenciafisica">Resistência Física (VIT)</label>
+                </div>
+                <div class="skill-item">
+                    <input type="checkbox" class="skill-checkbox" id="skill-primeirossocorros" data-attr="int">
+                    <label for="skill-primeirossocorros">Primeiros Socorros (INT)</label>
+                </div>
+                <div class="skill-item">
+                    <input type="checkbox" class="skill-checkbox" id="skill-medicina" data-attr="int">
+                    <label for="skill-medicina">Medicina (INT)</label>
+                </div>
+                <div class="skill-item">
+                    <input type="checkbox" class="skill-checkbox" id="skill-investigacao" data-attr="int">
+                    <label for="skill-investigacao">Investigação (INT)</label>
+                </div>
+                <div class="skill-item">
+                    <input type="checkbox" class="skill-checkbox" id="skill-tecnologia" data-attr="int">
+                    <label for="skill-tecnologia">Tecnologia (INT)</label>
+                </div>
+                <div class="skill-item">
+                    <input type="checkbox" class="skill-checkbox" id="skill-criptografia" data-attr="int">
+                    <label for="skill-criptografia">Criptografia/Segurança Digital (INT)</label>
+                </div>
+                <div class="skill-item">
+                    <input type="checkbox" class="skill-checkbox" id="skill-sobrevivencia" data-attr="per">
+                    <label for="skill-sobrevivencia">Sobrevivência (PER)</label>
+                </div>
+                <div class="skill-item">
+                    <input type="checkbox" class="skill-checkbox" id="skill-percepcao" data-attr="per">
+                    <label for="skill-percepcao">Percepção/Observação (PER)</label>
+                </div>
+                <div class="skill-item">
+                    <input type="checkbox" class="skill-checkbox" id="skill-intimidacao" data-attr="car">
+                    <label for="skill-intimidacao">Intimidação (CAR)</label>
+                </div>
+                <div class="skill-item">
+                    <input type="checkbox" class="skill-checkbox" id="skill-persuasao" data-attr="car">
+                    <label for="skill-persuasao">Persuasão (CAR)</label>
+                </div>
+                <div class="skill-item">
+                    <input type="checkbox" class="skill-checkbox" id="skill-enganacao" data-attr="car">
+                    <label for="skill-enganacao">Enganação (CAR)</label>
+                </div>
+                <div class="skill-item">
+                    <input type="checkbox" class="skill-checkbox" id="skill-psicologia" data-attr="von">
+                    <label for="skill-psicologia">Psicologia (VON/INT)</label>
+                </div>
+                <div class="skill-item">
+                    <input type="checkbox" class="skill-checkbox" id="skill-ocultismo" data-attr="int">
+                    <label for="skill-ocultismo">Ocultismo (INT/VON)</label>
+                </div>
+                <div class="skill-item">
+                    <input type="checkbox" class="skill-checkbox" id="skill-resistenciamental" data-attr="von">
+                    <label for="skill-resistenciamental">Resistência Mental (VON)</label>
+                </div>
+                <div class="skill-item">
+                    <input type="checkbox" class="skill-checkbox" id="skill-concentracao" data-attr="von">
+                    <label for="skill-concentracao">Concentração (VON)</label>
+                </div>
+            </div>
+            
+            <p style="color: #ff6b6b; margin-top: 10px; text-align: center;">
+                <span id="skill-counter">0</span>/6 perícias selecionadas
+            </p>
+        </div>
+        
+        <div style="text-align: center; margin-top: 30px;">
+            <button class="btn-primary" onclick="generateSheet()">
+                📄 GERAR FICHA COMPLETA
+            </button>
+        </div>
+        
+        <div id="character-sheet" class="character-sheet" style="display: none;">
+            <!-- A ficha será gerada aqui -->
+        </div>
+    </div>
+    
+    <script>
+        let attributes = {
+            for: 8, agi: 8, vit: 8, int: 8, per: 8, car: 8, von: 8
+        };
+        
+        // Sistema de rolagem 3d6 (soma 2 maiores - menor)
+        function rollAttributeDice() {
+            const dice = [
+                Math.floor(Math.random() * 6) + 1,
+                Math.floor(Math.random() * 6) + 1,
+                Math.floor(Math.random() * 6) + 1
+            ];
+            
+            dice.sort((a, b) => b - a); // Ordena em ordem decrescente
+            
+            return dice[0] + dice[1] - dice[2]; // Soma os 2 maiores e subtrai o menor
+        }
+        
+        function rollAttribute(attr) {
+            const value = Math.max(1, rollAttributeDice()); // Mínimo 1
+            attributes[attr] = value;
+            document.getElementById(attr + '-value').textContent = value;
+            updateDerivedStats();
+        }
+        
+        function rollAllAttributes() {
+            Object.keys(attributes).forEach(attr => {
+                rollAttribute(attr);
+            });
+        }
+        
+        function updateDerivedStats() {
+            // Atualiza os valores derivados em tempo real se a ficha estiver visível
+            if (document.getElementById('character-sheet').style.display !== 'none') {
+                generateSheet();
+            }
+        }
+        
+        // Sistema de perícias com limite
+        const skillCheckboxes = document.querySelectorAll('.skill-checkbox');
+        const skillCounter = document.getElementById('skill-counter');
+        
+        skillCheckboxes.forEach(checkbox => {
+            checkbox.addEventListener('change', function() {
+                const checkedSkills = document.querySelectorAll('.skill-checkbox:checked');
+                skillCounter.textContent = checkedSkills.length;
+                
+                if (checkedSkills.length >= 6) {
+                    skillCheckboxes.forEach(skill => {
+                        if (!skill.checked) {
+                            skill.disabled = true;
+                        }
+                    });
+                } else {
+                    skillCheckboxes.forEach(skill => {
+                        skill.disabled = false;
+                    });
+                }
+            });
+        });
+        
+        // Aplicar bônus de antecedente
+        document.getElementById('background').addEventListener('change', function() {
+            // Primeiro, limpa todas as seleções
+            skillCheckboxes.forEach(skill => {
+                skill.checked = false;
+                skill.disabled = false;
+            });
+            
+            // Aplica os bônus específicos do antecedente
+            const background = this.value;
+            
+            switch(background) {
+                case 'jornalista':
+                    document.getElementById('skill-investigacao').checked = true;
+                    document.getElementById('skill-persuasao').checked = true;
+                    break;
+                case 'hacker':
+                    document.getElementById('skill-tecnologia').checked = true;
+                    document.getElementById('skill-criptografia').checked = true;
+                    break;
+                case 'policial':
+                    document.getElementById('skill-armasdefogo').checked = true;
+                    document.getElementById('skill-intimidacao').checked = true;
+                    break;
+                case 'sobrevivencialista':
+                    document.getElementById('skill-sobrevivencia').checked = true;
+                    document.getElementById('skill-resistenciafisica').checked = true;
+                    break;
+                case 'ocultista':
+                    document.getElementById('skill-ocultismo').checked = true;
+                    document.getElementById('skill-psicologia').checked = true;
+                    break;
+            }
+            
+            // Atualiza o contador
+            const checkedSkills = document.querySelectorAll('.skill-checkbox:checked');
+            skillCounter.textContent = checkedSkills.length;
+        });
+        
+        function generateSheet() {
+            const name = document.getElementById('charName').value || 'Sem Nome';
+            const age = document.getElementById('charAge').value || '25';
+            const lore = document.getElementById('lore').value || 'História não definida';
+            const background = document.getElementById('background').value || 'Nenhum';
+            
+            // Calcula valores derivados
+            const vida = attributes.vit * 5;
+            const sanidade = attributes.von * 5;
+            const energia = attributes.int + attributes.von;
+            
+            // Lista perícias selecionadas
+            const selectedSkills = [];
+            skillCheckboxes.forEach(skill => {
+                if (skill.checked) {
+                    const label = skill.nextElementSibling.textContent;
+                    selectedSkills.push(label);
+                }
+            });
+            
+            const sheetHTML = `
+                <div class="sheet-header">
+                    <h2 class="sheet-title">FICHA DE PERSONAGEM - UNDER VISION</h2>
+                    <div style="display: flex; justify-content: space-between; margin-top: 15px;">
+                        <strong>Nome:</strong> <span style="color: #ff6b6b;">${name}</span>
+                        <strong>Idade:</strong> <span style="color: #ff6b6b;">${age}</span>
+                    </div>
+                </div>
+                
+                <div class="sheet-grid">
+                    <div class="sheet-section">
+                        <h4>🎲 ATRIBUTOS</h4>
+                        <div class="stat-line">
+                            <span class="stat-name">Força (FOR):</span>
+                            <span class="stat-value">${attributes.for}</span>
+                        </div>
+                        <div class="stat-line">
+                            <span class="stat-name">Agilidade (AGI):</span>
+                            <span class="stat-value">${attributes.agi}</span>
+                        </div>
+                        <div class="stat-line">
+                            <span class="stat-name">Vitalidade (VIT):</span>
+                            <span class="stat-value">${attributes.vit}</span>
+                        </div>
+                        <div class="stat-line">
+                            <span class="stat-name">Intelecto (INT):</span>
+                            <span class="stat-value">${attributes.int}</span>
+                        </div>
+                        <div class="stat-line">
+                            <span class="stat-name">Percepção (PER):</span>
+                            <span class="stat-value">${attributes.per}</span>
+                        </div>
+                        <div class="stat-line">
+                            <span class="stat-name">Carisma (CAR):</span>
+                            <span class="stat-value">${attributes.car}</span>
+                        </div>
+                        <div class="stat-line">
+                            <span class="stat-name">Vontade (VON):</span>
+                            <span class="stat-value">${attributes.von}</span>
+                        </div>
+                    </div>
+                    
+                    <div class="sheet-section">
+                        <h4>💊 VALORES DERIVADOS</h4>
+                        <div class="stat-line">
+                            <span class="stat-name">Pontos de Vida:</span>
+                            <span class="stat-value">${vida}</span>
+                        </div>
+                        <div class="stat-line">
+                            <span class="stat-name">Sanidade:</span>
+                            <span class="stat-value">${sanidade}</span>
+                        </div>
+                        <div class="stat-line">
+                            <span class="stat-name">Pontos de Energia:</span>
+                            <span class="stat-value">${energia}</span>
+                        </div>
+                        <div class="stat-line">
+                            <span class="stat-name">Iniciativa:</span>
+                            <span class="stat-value">1d20 + ${attributes.agi}</span>
+                        </div>
+                    </div>
+                    
+                    <div class="sheet-section">
+                        <h4>📚 ANTECEDENTE</h4>
+                        <div style="color: #ff6b6b; font-weight: bold; margin-bottom: 10px;">
+                            ${background.charAt(0).toUpperCase() + background.slice(1)}
+                        </div>
+                        <div style="font-size: 12px; color: #ccc;">
+                            ${getBackgroundDescription(background)}
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="sheet-section" style="margin-top: 20px;">
+                    <h4>🛡️ PERÍCIAS TREINADAS (+3)</h4>
+                    <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 5px;">
+                        ${selectedSkills.map(skill => `<div>• ${skill}</div>`).join('')}
+                    </div>
+                </div>
+                
+                <div class="sheet-section" style="margin-top: 20px;">
+                    <h4>📖 HISTÓRIA/LORE</h4>
+                    <div style="font-style: italic; color: #ccc; line-height: 1.4;">
+                        ${lore}
+                    </div>
+                </div>
+                
+                <div style="margin-top: 30px; padding: 15px; border: 1px solid #ff6b6b; border-radius: 5px; background: rgba(255, 107, 107, 0.1);">
+                    <h4 style="color: #ff6b6b; margin-bottom: 15px;">⚔️ SISTEMA DE COMBATE</h4>
+                    <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px;">
+                        <div>
+                            <strong>Ataques Corpo a Corpo:</strong><br>
+                            <span style="color: #ccc;">1d20 + FOR/AGI + Perícia</span>
+                        </div>
+                        <div>
+                            <strong>Ataques à Distância:</strong><br>
+                            <span style="color: #ccc;">1d20 + AGI + Armas de Fogo</span>
+                        </div>
+                        <div>
+                            <strong>Defesa (Esquiva):</strong><br>
+                            <span style="color: #ccc;">1d20 + ${attributes.agi} (AGI)</span>
+                        </div>
+                        <div>
+                            <strong>Defesa (Bloqueio):</strong><br>
+                            <span style="color: #ccc;">1d20 + ${attributes.for} (FOR)</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div style="margin-top: 20px; padding: 15px; border: 1px solid #666; border-radius: 5px; background: rgba(0, 0, 0, 0.3);">
+                    <h4 style="color: #ff6b6b; margin-bottom: 10px;">🌐 REGRAS ESPECIAIS</h4>
+                    <div style="font-size: 14px; color: #ccc; line-height: 1.4;">
+                        <strong>• Glitch da Realidade:</strong> Em áreas afetadas, role 1d100 para efeitos estranhos.<br>
+                        <strong>• Influência da Internet:</strong> Entidades mais conhecidas são mais poderosas.<br>
+                        <strong>• Teste de Sanidade:</strong> 1d20 + VON contra DC do terror encontrado.<br>
+                        <strong>• Críticos:</strong> 20 natural = crítico | 1 natural = falha crítica.
+                    </div>
+                </div>
+            `;
+            
+            document.getElementById('character-sheet').innerHTML = sheetHTML;
+            document.getElementById('character-sheet').style.display = 'block';
+            
+            // Scroll para a ficha
+            document.getElementById('character-sheet').scrollIntoView({ 
+                behavior: 'smooth',
+                block: 'start'
+            });
+        }
+        
+        function getBackgroundDescription(background) {
+            const descriptions = {
+                'jornalista': 'Especialista em investigação e comunicação. Conhece fontes e sabe como extrair informações.',
+                'hacker': 'Expert em tecnologia e segurança digital. Domina sistemas e redes de computadores.',
+                'policial': 'Treinado em combate e intimidação. Conhece procedimentos legais e criminais.',
+                'sobrevivencialista': 'Preparado para situações extremas. Resistente e adaptável a ambientes hostis.',
+                'ocultista': 'Estudioso do sobrenatural e psicologia humana. Compreende fenômenos paranormais.',
+                '': 'Nenhum antecedente selecionado.'
+            };
+            return descriptions[background] || 'Antecedente personalizado.';
+        }
+        
+        // Inicialização
+        rollAllAttributes();
+    </script>
+</body>
+</html>
